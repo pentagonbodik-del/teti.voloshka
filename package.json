@@ -1,0 +1,8 @@
+{
+  "name": "teti-voloshka-site",
+  "private": true,
+  "description": "Сайт TETI VOLOSHKA: статичні сторінки + функція відправки замовлень на Gmail (api/order.js)",
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}

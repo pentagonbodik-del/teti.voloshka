@@ -2106,8 +2106,13 @@
         try { data = await response.json(); } catch (_) { /* відповідь не JSON */ }
 
         if (!response.ok || !data || data.ok !== true) {
-          const msg = (data && data.error) || 'Не вдалося відправити замовлення. Спробуйте ще раз.';
-          throw new Error(msg);
+          // Сервер може повернути помилку рядком ({error: "..."}) або об'єктом Vercel ({error: {code, message}})
+          let msg = '';
+          if (data && typeof data.error === 'string') msg = data.error;
+          if (response.status === 404) msg = 'Сервер замовлень не знайдено. Напишіть нам, будь ласка, у Telegram або Instagram.';
+          if (!msg) msg = 'Не вдалося відправити замовлення. Спробуйте ще раз або напишіть нам у Telegram.';
+          const e = new Error(msg); e.fromServer = true;
+          throw e;
         }
 
         // Успіх
@@ -2118,7 +2123,7 @@
         orderSuccessClose.focus({ preventScroll: true });
       } catch (err) {
         const aborted = err && err.name === 'AbortError';
-        const offline = !navigator.onLine || (err instanceof TypeError);
+        const offline = !(err && err.fromServer) && (!navigator.onLine || (err instanceof TypeError));
         let message = err && err.message ? err.message : 'Не вдалося відправити замовлення. Спробуйте ще раз.';
         if (aborted) message = 'Сервер відповідає занадто довго. Перевірте з’єднання та спробуйте ще раз.';
         else if (offline) message = 'Немає з’єднання з сервером. Перевірте інтернет і спробуйте ще раз.';
